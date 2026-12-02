@@ -1,75 +1,183 @@
+<div align="center">
+
 # todo-sync
 
-一个面向 AI Agent 的**待办自动同步 Skill**：衔接 [chat-digest](https://github.com/gleasonzheng-jpg/chat-digest) 的每日聊天日报，自动抽取可执行待办事项、按内容指纹跨天去重并过滤已过期条目，生成标准化 `outbox` payload 供浏览器写入云端待办应用；同时内置基于 **QQ 开放平台官方机器人**的安全事件接收与自动回复服务。
+**An AI Agent Skill (`SKILL.md`) for extracting, deduplicating, and syncing actionable todos from chat digests into a clean `outbox/*.json` contract — paired with a guarded QQ official bot · 聊天待办自动同步与 QQ 官方机器人**
 
-## 整体链路
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](./scripts/extract_todos.py)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-10B981)](./SKILL.md)
+[![Upstream](https://img.shields.io/badge/Upstream-chat--digest-6366F1)](https://github.com/gleasonzheng-jpg/chat-digest)
 
-```text
-chat-digest 日报 JSON
-   → scripts/extract_todos.py   规则抽取 + 截止解析 + 45天指纹去重 + 过期过滤
-   → ~/.chat-access/outbox/<日期>-todos.json
-   → 浏览器写入器（本地持久化 profile / 云端 storageState 无头模式）
+<p>
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+</div>
+
+---
+
+## Why This Exists
+
+Turning daily chat summaries into an actual task list fails when tools push duplicates every day, dump already-expired deadlines, or hardcode private app credentials. **todo-sync** acts as the deterministic middle layer: it consumes [chat-digest](https://github.com/gleasonzheng-jpg/chat-digest) JSON reports, extracts only high-signal actionable items into a standard `outbox/<date>-todos.json` contract for any external writer (Notion, Todoist, Apple Reminders, or your own web app), and includes a strictly guarded QQ official bot (`qq_bot.py`) for safe group event collection.
+
+![todo-sync preview](./assets/preview.svg)
+
+---
+
+## Key Features & Architecture
+
+- **Rule-Based Todo Extraction (`scripts/extract_todos.py`)**:
+  - Matches hard action words (`截止`, `报名`, `提交`, `缴费`, `选课`, `考试`, `作业`, `答辩`, etc.) and parses Chinese date expressions (`11月15日`, `11.15`, `明天`, `本周日`, `HH:MM`).
+  - **45-Day SHA-1 Deduplication**: Stores `sha1(platform|chat|text[:20])` in `~/.chat-access/todo_state.json` so identical items are never pushed across consecutive days.
+  - **Auto-Expiry Filter**: Drops items whose deadline has already passed (override with `--include-expired`) and supports `--dry-run` preview.
+- **Standardized `outbox` Contract**: Decouples local chat extraction from downstream writers via `~/.chat-access/outbox/<date>-todos.json` and standard runner exit codes (`0` success, `2` missing args, `3` auth stale — alert instead of looping).
+- **Guarded QQ Official Bot (`scripts/qq_bot.py`)**:
+  - Uses the official QQ Open Platform bot API without touching personal QQ SQLite databases.
+  - Enforces **4 mandatory gates**: group allowlist (`whitelist_groups`), trigger keywords, quiet hours (`23:00–08:00`), and per-group/per-day rate limits (`1/min`, `50/day`).
+  - Defaults to `dry_run: true`, supports multi-key `X-Signature-Ed25519` rotation, auto-blocks sensitive keywords (`转账`/`密码`/`身份证`/etc.), and includes a file-based kill switch (`~/.chat-access/qq_bot.disabled`).
+
+```mermaid
+flowchart LR
+    D["chat-digest (YYYY-MM-DD.json)"] --> E["extract_todos.py (Rules + SHA-1 45d Dedup + Expiry)"]
+    Q["QQ Bot Webhook (4 Gates + Ed25519)"] -->|"Optional check events"| E
+    E --> O["~/.chat-access/outbox/YYYY-MM-DD-todos.json"]
+    O --> W["Your Custom Writer (Notion / Todoist / Reminders / SPA)"]
 ```
 
-## 核心特性
+---
 
-- **克制、可复现的待办抽取（`scripts/extract_todos.py`）**：
-  - 基于硬信号词（截止、报名、提交、缴费、考试、作业、答辩等）与多种中文日期格式解析截止时间。
-  - 按 `sha1(平台|会话|正文前20字)` 记录 45 天去重状态（`~/.chat-access/todo_state.json`），跨天不重复写入。
-  - 默认丢弃已过截止日的事项（可通过 `--include-expired` 放开），支持 `--dry-run` 预演。
-- **本地与云端双形态写入架构（`references/architecture.md`）**：
-  - 采集与抽取层留在本地，写入层通过 `outbox/*.json` 解耦；明确约定退出码（`0` 成功 / `2` 参数缺失 / `3` 会话未登录触发告警）。
-- **QQ 官方机器人安全链路（`scripts/qq_bot.py`）**：
-  - 走官方机器人接口，不接触个人号数据库。
-  - 内置四道硬闸门（群白名单、触发关键词、23:00–08:00 静默时段、频率/总量限流）+ 默认 `dry_run` + `~/.chat-access/qq_bot.disabled` 全局急停开关。
-  - 支持多把 `X-Signature-Ed25519` 公钥平滑轮换验签、access_token 自动缓存刷新与全量审计日志。
+## Example Output & Outbox Contract
 
-## 目录结构
+**1. Dry-Run Terminal Preview (`python3 -S scripts/extract_todos.py --date 2026-11-13 --dry-run`)**
 
 ```text
-todo-sync/
-├── SKILL.md                      # Skill 主指令、命令入口与关键约定
-├── references/
-│   └── architecture.md           # 整体架构、本地/云端登录态差异、QQ 机器人安全边界与已知限制
-├── scripts/
-│   ├── extract_todos.py          # 从 chat-digest 日报抽取、去重、过滤并产出 outbox payload
-│   └── qq_bot.py                 # QQ 官方机器人 webhook 验签、四道闸门控制与自动回复服务
-├── LICENSE
-└── README.md
+[extract] 2026-11-13：待办 2 条，过滤 3 条
+  + [wechat·群]提交实验教学中心劳动人员名单（截止 11-16）
+  + [wechat·群]填写年度设备安全自查在线问卷（截止 11-15 18:00）
+  - (duplicate) 课程期末大作业分组登记...
+  - (expired) 校内讲座签到...
+  - (promo) 校园咖啡小程序满减活动...
 ```
 
-## 安装方式
+**2. Standard `outbox/<date>-todos.json` Schema (Emitted by `extract_todos.py`)**
+
+<details>
+<summary>View exact JSON payload contract for building custom downstream writers</summary>
+
+```json
+{
+  "date": "2026-11-13",
+  "todos": [
+    {
+      "platform": "wechat",
+      "chat": "实验教学通知群",
+      "core": "提交实验教学中心劳动人员名单",
+      "due": "11-16",
+      "signals": ["提交", "截止"],
+      "link": "https://docs.example.com/sheet/123",
+      "src_time": "14:20",
+      "digest_date": "2026-11-13",
+      "fp": "9a3f7b12c4d8e01f23456789abcdef0123456789",
+      "title": "[wechat·群]提交实验教学中心劳动人员名单（截止 11-16）",
+      "day_key": "2026-11-14"
+    }
+  ]
+}
+```
+
+> **Boundary Note**: Target-specific writer scripts (such as Playwright SPA writers or private API keys) are intentionally kept **outside** this repository. Read `todos[].title`, `todos[].due`, `todos[].link`, and `todos[].day_key` from `outbox/*.json` to sync into Notion, Todoist, Apple Reminders, or any self-hosted todo app.
+
+</details>
+
+---
+
+## Prerequisites & Safety Conventions
+
+| Component | Requirement / Convention |
+|---|---|
+| **Upstream Data** | Daily `<YYYY-MM-DD>.json` generated by [chat-digest](https://github.com/gleasonzheng-jpg/chat-digest) in `~/Documents/每日消息汇总/` |
+| **Python 3** | Required (`cryptography` package needed only if verifying `qq_bot.py` Ed25519 webhook signatures) |
+| **Runner Exit Codes** | `0` = success · `2` = missing CLI args · `3` = target session unauthenticated (trigger user alert, never retry-loop) |
+| **Bot Kill Switch** | Creating `~/.chat-access/qq_bot.disabled` immediately halts all `qq_bot.py` replies without restart |
+
+---
+
+## Quick Start
+
+### 1. Install the Skill
 
 ```bash
 git clone https://github.com/gleasonzheng-jpg/todo-sync.git
 
-# 安装到你的 Agent skills 目录（按实际工具选择其一）
+# Symlink for Antigravity / Gemini CLI
 ln -s "$(pwd)/todo-sync" ~/.gemini/config/skills/todo-sync
-# 或
+
+# Or copy to Claude Code / WorkBuddy
 cp -R todo-sync ~/.workbuddy/skills/todo-sync
 ```
 
-> 建议与上游采集 Skill [chat-digest](https://github.com/gleasonzheng-jpg/chat-digest) 搭配使用。
-
-## 常用命令
+### 2. Extract Actionable Todos
 
 ```bash
-# 从 chat-digest 日报抽取指定日期的待办 payload（只看不写）
+# Preview extracted todos without modifying dedup state or outbox
 python3 -S scripts/extract_todos.py --date 2026-11-13 --dry-run
 
-# 正式生成 outbox/<日期>-todos.json 并记录去重状态
+# Generate ~/.chat-access/outbox/2026-11-13-todos.json and record 45-day state
 python3 -S scripts/extract_todos.py --date 2026-11-13
 
-# QQ 官方机器人配置自检
-python3 -S scripts/qq_bot.py selftest
+# Include expired deadlines if needed
+python3 -S scripts/extract_todos.py --date 2026-11-13 --include-expired
 ```
 
-详细架构、云端/本地写入器对接与安全配置请参考 [references/architecture.md](./references/architecture.md)。
+### 3. Optional: Configure & Test QQ Official Bot
 
-## 隐私与安全说明
+```bash
+python3 -S scripts/qq_bot.py init                  # Generate ~/.chat-access/qq_bot.json template
+python3 -S scripts/qq_bot.py selftest              # Validate config, Ed25519 verify & token fetch
+python3 -S scripts/qq_bot.py serve                 # Start webhook listener (dry_run=true by default)
+python3 -S scripts/qq_bot.py check --date 2026-11-13
+```
 
-- 所有运行期凭据（`client_secret`、浏览器登录态 `state.json`、日志与本地状态文件）均保存在 `~/.chat-access/` 下且不随本仓库分发。
-- 发布版本已移除任何个人站点地址与 `sharecode`，部署时请替换为你自己的目标应用地址。
+---
+
+## Repository Structure
+
+```text
+todo-sync/
+├── SKILL.md                      # Skill instructions, command entries & exit-code contract
+├── assets/
+│   └── preview.svg               # Architecture preview graphic
+├── references/
+│   └── architecture.md           # Full local/cloud sync design, WAF/session notes & bot safety rules
+├── scripts/
+│   ├── extract_todos.py          # Rule extractor, SHA-1 45-day dedup & outbox JSON generator
+│   └── qq_bot.py                 # Official QQ Bot webhook verifier, 4-gate guard & check tool
+├── LICENSE
+├── README.md
+└── README.zh-CN.md
+```
+
+---
+
+## Privacy & Boundaries
+
+- Runtime secrets (`client_secret`, browser `state.json`, logs, and `todo_state.json`) remain locally in `~/.chat-access/` and are excluded from this repository.
+- All personal deployment URLs and sharecodes have been removed from documentation; bring your own downstream writer endpoint.
+
+---
+
+## Related Agent Skills
+
+Explore the complete suite at [gleasonzheng-jpg](https://github.com/gleasonzheng-jpg):
+
+| Skill | Focus | Links |
+|---|---|---|
+| **prompt-enhancer** | Intent-preserving prompt optimizer & deterministic validator | [Repo](https://github.com/gleasonzheng-jpg/prompt-enhancer) · [中文](https://github.com/gleasonzheng-jpg/prompt-enhancer/blob/main/README.zh-CN.md) |
+| **wechat-video-digest** | WeChat articles & videos → fact-checked Obsidian notes | [Repo](https://github.com/gleasonzheng-jpg/wechat-video-digest) · [中文](https://github.com/gleasonzheng-jpg/wechat-video-digest/blob/main/README.zh-CN.md) |
+| **xhs-science-digest** | Xiaohongshu science posts → verified Obsidian cards | [Repo](https://github.com/gleasonzheng-jpg/xhs-science-digest) · [中文](https://github.com/gleasonzheng-jpg/xhs-science-digest/blob/main/README.zh-CN.md) |
+| **chat-digest** | Cross-platform WeChat & QQ local daily chat digest | [Repo](https://github.com/gleasonzheng-jpg/chat-digest) · [中文](https://github.com/gleasonzheng-jpg/chat-digest/blob/main/README.zh-CN.md) |
+| **todo-sync** | Actionable todo extractor, outbox contract & guarded QQ bot | [Repo](https://github.com/gleasonzheng-jpg/todo-sync) · [中文](./README.zh-CN.md) |
 
 ## License
 

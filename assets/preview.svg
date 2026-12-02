@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-label="todo-sync architecture preview">
+  <defs>
+    <linearGradient id="topGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A371F7" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#3FB950" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#A371F7" stop-opacity="0.22"/>
+    </linearGradient>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#A371F7"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="0" y="0" width="1200" height="540" rx="16" fill="#0D1117"/>
+  <rect x="24" y="24" width="1152" height="492" rx="12" fill="#161B22" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- Title Bar -->
+  <path d="M24,36 C24,29.373 29.373,24 36,24 L1164,24 C1170.627,24 1176,29.373 1176,36 L1176,68 L24,68 Z" fill="#1C2128"/>
+  <line x1="24" y1="68" x2="1176" y2="68" stroke="#30363D" stroke-width="1"/>
+  <circle cx="50" cy="46" r="6" fill="#FF5F56"/>
+  <circle cx="70" cy="46" r="6" fill="#FFBD2E"/>
+  <circle cx="90" cy="46" r="6" fill="#27C93F"/>
+  <text x="114" y="51" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600">gleasonzheng-jpg / todo-sync</text>
+  <rect x="954" y="33" width="200" height="26" rx="13" fill="#211835" stroke="#A371F7" stroke-width="1"/>
+  <text x="1054" y="50" text-anchor="middle" fill="#A371F7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600">OUTBOX JSON + QQ BOT</text>
+
+  <!-- Header Strip -->
+  <rect x="48" y="84" width="1104" height="44" rx="8" fill="url(#topGlow)" stroke="#30363D" stroke-width="1"/>
+  <text x="68" y="111" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600">Actionable Todo Extraction, 45-Day SHA-1 Dedup &amp; Guarded Official QQ Bot</text>
+  <line x1="376" y1="312" x2="412" y2="312" stroke="#A371F7" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+  <line x1="788" y1="312" x2="824" y2="312" stroke="#A371F7" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+  <!-- Card 1 -->
+  <rect x="48" y="146" width="320" height="330" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="48" y="146" width="320" height="4" rx="2" fill="#8B949E"/>
+  <rect x="66" y="164" width="98" height="22" rx="6" fill="#1C2128" stroke="#8B949E" stroke-width="1"/>
+  <text x="75" y="179" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">01 SOURCES</text>
+  <text x="66" y="210" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Digest JSON + Official Bot</text>
+  <line x1="66" y1="222" x2="350" y2="222" stroke="#21262D" stroke-width="1"/>
+  <rect x="66" y="240" width="284" height="88" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="78" y="260" fill="#58A6FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">UPSTREAM: chat-digest</text>
+  <text x="78" y="279" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Reads daily &lt;date&gt;.json highlights</text>
+  <text x="78" y="297" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Zero direct private QQ DB access</text>
+  <rect x="66" y="340" width="284" height="126" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="78" y="360" fill="#A371F7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">scripts/qq_bot.py (4 GATES)</text>
+  <text x="78" y="379" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Ed25519 multi-key webhook verify</text>
+  <text x="78" y="397" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">1. Group allowlist  2. Keywords</text>
+  <text x="78" y="415" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">3. Quiet 23:00-08:00 4. Rate limit</text>
+  <text x="78" y="433" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Kill switch + sensitive word block</text>
+  <!-- Card 2 -->
+  <rect x="420" y="146" width="360" height="330" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="420" y="146" width="360" height="4" rx="2" fill="#A371F7"/>
+  <rect x="438" y="164" width="98" height="22" rx="6" fill="#1C2128" stroke="#A371F7" stroke-width="1"/>
+  <text x="447" y="179" fill="#A371F7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">02 EXTRACT</text>
+  <text x="438" y="210" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">extract_todos.py Rules</text>
+  <line x1="438" y1="222" x2="762" y2="222" stroke="#21262D" stroke-width="1"/>
+  <rect x="438" y="240" width="324" height="120" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="450" y="260" fill="#A371F7" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">DETERMINISTIC FILTERING</text>
+  <text x="450" y="279" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Hard signal words + date parser</text>
+  <text x="450" y="297" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Compact title &lt;= 120 chars</text>
+  <text x="450" y="315" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- SHA-1 dedup (45d todo_state.json)</text>
+  <text x="450" y="333" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Skip expired (--include-expired)</text>
+  <rect x="438" y="372" width="324" height="94" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="450" y="392" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">RUNNER EXIT CODES</text>
+  <text x="450" y="411" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">0 : Success (payload ready)</text>
+  <text x="450" y="429" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">2 : Missing CLI arguments</text>
+  <text x="450" y="447" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">3 : Auth stale -&gt; alert, no loop</text>
+  <!-- Card 3 -->
+  <rect x="832" y="146" width="320" height="330" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="832" y="146" width="320" height="4" rx="2" fill="#3FB950"/>
+  <rect x="850" y="164" width="106" height="22" rx="6" fill="#1C2128" stroke="#3FB950" stroke-width="1"/>
+  <text x="859" y="179" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">03 CONTRACT</text>
+  <text x="850" y="210" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Standard Outbox Payload</text>
+  <line x1="850" y1="222" x2="1134" y2="222" stroke="#21262D" stroke-width="1"/>
+  <rect x="850" y="240" width="284" height="144" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="862" y="260" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">outbox/&lt;date&gt;-todos.json</text>
+  <text x="862" y="279" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">{ &quot;date&quot;: &quot;2026-11-13&quot;,</text>
+  <text x="862" y="297" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">  &quot;todos&quot;: [{ &quot;platform&quot;: &quot;wechat&quot;,</text>
+  <text x="862" y="315" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">    &quot;title&quot;: &quot;[wechat] ...&quot;,</text>
+  <text x="862" y="333" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">    &quot;due&quot;: &quot;11-16&quot;, &quot;fp&quot;: &quot;9a3f...&quot;,</text>
+  <text x="862" y="351" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">    &quot;day_key&quot;: &quot;2026-11-13&quot; }] }</text>
+  <rect x="850" y="396" width="284" height="70" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="862" y="416" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">PLUGGABLE WRITERS</text>
+  <text x="862" y="435" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Connect Notion / Todoist / Apple</text>
+  <text x="862" y="453" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Reminders / Custom Playwright SPA</text>
+
+  <!-- Footer -->
+  <text x="48" y="500" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Upstream: chat-digest JSON  ·  Kill Switch: ~/.chat-access/qq_bot.disabled  ·  Default: dry_run=true</text>
+  <text x="1152" y="500" text-anchor="end" fill="#6E7681" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">MIT License · github.com/gleasonzheng-jpg/todo-sync</text>
+</svg>
